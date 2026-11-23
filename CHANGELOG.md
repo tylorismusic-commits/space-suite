@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Suite insert support (Linux): registers on the Suite Control peer bus as an
+  insert, publishes metadata, values and its own formatted readouts, adopts
+  remote edits and the LINK assignment, and saves the link with the CLAP/LV2
+  state.  CLAP and LV2 hide their symbols.
+
 ## 0.2.0 — 2026-11-18
 
 ### Preset handling

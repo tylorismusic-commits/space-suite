@@ -29,6 +29,12 @@ set(LV2_DIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/lv2"
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
+
+function(suite_hide_symbols target)
+  set_target_properties(${target} PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES)
+endfunction()
 pkg_check_modules(LV2 REQUIRED IMPORTED_TARGET lv2)
 pkg_check_modules(CAIRO REQUIRED IMPORTED_TARGET cairo)
 pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
@@ -93,6 +99,15 @@ target_include_directories(space_clap_host_test PRIVATE
 target_link_libraries(space_clap_host_test PRIVATE ${CMAKE_DL_LIBS})
 target_compile_features(space_clap_host_test PRIVATE cxx_std_17)
 add_dependencies(space_clap_host_test space_suite_bundle)
+
+add_executable(space_peer_insert_test test/peer_insert_test.cpp)
+target_include_directories(space_peer_insert_test PRIVATE
+  "${CMAKE_SOURCE_DIR}/src" "${CMAKE_SOURCE_DIR}/third_party/clap/include")
+target_link_libraries(space_peer_insert_test PRIVATE ${CMAKE_DL_LIBS})
+target_compile_features(space_peer_insert_test PRIVATE cxx_std_17)
+add_dependencies(space_peer_insert_test space_suite_bundle)
+add_test(NAME space_peer_insert
+  COMMAND space_peer_insert_test "${CMAKE_BINARY_DIR}/clap/SpaceSuite.clap")
 add_test(NAME space_clap_host
   COMMAND space_clap_host_test "${CMAKE_BINARY_DIR}/clap/SpaceSuite.clap")
 
@@ -192,3 +207,7 @@ install(FILES
   assets/fonts/OFL.txt
   DESTINATION "${LV2_DIR}/space-suite.lv2")
 
+
+suite_hide_symbols(space_suite)
+suite_hide_symbols(space_suite_lv2)
+suite_hide_symbols(space_suite_lv2_ui)
