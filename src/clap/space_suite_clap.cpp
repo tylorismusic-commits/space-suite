@@ -715,6 +715,7 @@ bool pluginActivate(const clap_plugin_t* p, double sampleRate, uint32_t,
     suite::peer::ParamMeta meta[P_COUNT];
     space::fillParamMeta(meta, P_COUNT);
     s->peer.publishMeta(meta, P_COUNT);
+    s->peer.setShortName("SPAC");
     s->peer.publishLink(s->linkBus.load(std::memory_order_relaxed),
                         s->linkChannel.load(std::memory_order_relaxed),
                         s->linkSlot.load(std::memory_order_relaxed));

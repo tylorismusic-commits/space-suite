@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Publishes the insert short name (`SPAC`) for Suite Control.
+
+## Unreleased
+
 - Suite insert support (Linux): registers on the Suite Control peer bus as an
   insert, publishes metadata, values and its own formatted readouts, adopts
   remote edits and the LINK assignment, and saves the link with the CLAP/LV2
