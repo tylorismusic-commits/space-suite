@@ -1,6 +1,6 @@
 # Space Suite
 
-**Version 0.2.0** · GPL-3.0-or-later
+**Version 0.2.1** · GPL-3.0-or-later
 
 Includes a full preset browser: factory presets plus your own saved, duplicated,
 imported and exported presets.
@@ -8,6 +8,10 @@ imported and exported presets.
 Reverb, delay and modulation in one CLAP + LV2 plugin for Linux. Space Suite
 puts the three “time and movement” jobs into one fixed chain, using the same
 panel language as Comp Suite and Patina.
+
+- **REAPER embedded mixer UI:** the CLAP build exposes `cockos.reaper_embedui`
+  as a responsive TCP/MCP mixer strip with live values, meters and drag/click
+  editing, and double-click opens the full floating editor.
 
 ![Space Suite — Reverb page](docs/reverb.png)
 
@@ -70,6 +74,27 @@ actual Space Ghost, but it gets close.
 - Fixed LV2 unit metadata (`%`, dB, Hz, ms, BPM).
 - User preset saving is implemented; factory and user presets share the same
   browser.
+
+## REAPER embedded mixer UI
+
+The CLAP build implements REAPER's `cockos.reaper_embedui` inline editor
+extension for TCP and MCP mixer slots:
+
+- **Responsive strip:** below 140 px it lays out a single scrollable column
+  with large controls and live values beside them; at 140 px and wider it
+  switches to a compact three-column grid. A scrollbar appears whenever the
+  strip is taller than the slot.
+- **Signal-order modules:** INPUT, MOD, DELAY, REVERB and OUTPUT, with power
+  in the header, every parameter reachable, short knob labels, and output
+  meters beside the output fader.
+- **Main-panel look and formatting:** the faceplate gradient, header, knob
+  caps and module accents mirror the main panel skin, and every live readout
+  and drag bubble uses the same value formatting as the CLAP/LV2 parameters.
+- **Interaction:** drag knobs and the output fader, wheel to nudge controls or
+  scroll the strip, click pills to toggle or cycle modes/divisions, and
+  double-click anywhere to open the full editor in its own floating window.
+  Edits flow back through the shared parameter state and ask the host to
+  process on the next block.
 
 ## Build
 

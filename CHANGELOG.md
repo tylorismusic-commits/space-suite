@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-25
 
+- REAPER embedded mixer UI (CLAP `cockos.reaper_embedui`): responsive
+  single-column/grid TCP/MCP strip with signal-order modules, live formatted
+  values, drag/wheel/pill interactions, output meters, and double-click
+  floating editor.
 - Publishes the insert short name (`SPAC`) for Suite Control.
 
 ## Unreleased

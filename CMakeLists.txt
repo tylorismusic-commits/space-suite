@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(space_suite VERSION 0.2.0 LANGUAGES CXX)
+project(space_suite VERSION 0.2.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -122,6 +122,18 @@ target_include_directories(space_layout_test PRIVATE "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(space_layout_test PRIVATE PkgConfig::CAIRO PkgConfig::FREETYPE)
 target_compile_features(space_layout_test PRIVATE cxx_std_17)
 add_test(NAME space_layout COMMAND space_layout_test)
+
+add_executable(space_reaper_embed_test test/reaper_embed_test.cpp)
+target_include_directories(space_reaper_embed_test PRIVATE
+  "${CMAKE_SOURCE_DIR}/src"
+  "${CMAKE_SOURCE_DIR}/third_party/clap/include")
+target_link_libraries(space_reaper_embed_test PRIVATE
+  PkgConfig::CAIRO PkgConfig::FREETYPE ${CMAKE_DL_LIBS})
+target_compile_features(space_reaper_embed_test PRIVATE cxx_std_17)
+add_dependencies(space_reaper_embed_test space_suite_bundle)
+add_test(NAME space_reaper_embed
+  COMMAND space_reaper_embed_test "${CMAKE_BINARY_DIR}/clap/SpaceSuite.clap"
+          "${CMAKE_BINARY_DIR}/clap/SpaceSuite.resources")
 
 add_executable(space_ui_preview test/ui_preview.cpp ${SPACE_UI_SOURCES})
 target_include_directories(space_ui_preview PRIVATE "${CMAKE_SOURCE_DIR}/src")
