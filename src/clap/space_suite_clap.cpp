@@ -26,6 +26,7 @@
 #include "clap/embedded_ui.hpp"
 #include "dsp/engine.hpp"
 #include "insert_peer.hpp"
+#include "host_track.hpp"
 #include "params.hpp"
 #include "value_text.hpp"
 #include "version.hpp"
@@ -381,6 +382,7 @@ private:
 struct Plugin {
   clap_plugin_t plugin{};
   const clap_host_t* host = nullptr;
+  suite::HostTrackIdentity hostTrack;
   Shared shared;
   Engine engine;
   Editor editor{shared};
@@ -771,7 +773,11 @@ const reaper::EmbedUI kEmbedExt = {&inlineEditor};
 
 // --- Plugin lifecycle -------------------------------------------------------
 
-bool pluginInit(const clap_plugin_t*) { return true; }
+bool pluginInit(const clap_plugin_t* p) {
+  Plugin* s = self(p);
+  if (s) s->hostTrack = suite::queryHostTrack(s->host);
+  return true;
+}
 
 void pluginDestroy(const clap_plugin_t* p) {
   Plugin* s = self(p);
@@ -787,10 +793,12 @@ bool pluginActivate(const clap_plugin_t* p, double sampleRate, uint32_t,
   s->sampleRate = sampleRate;
   s->engine.prepare(static_cast<float>(sampleRate));
   s->active.store(true, std::memory_order_relaxed);
+  s->hostTrack = suite::queryHostTrack(s->host);
   if (!s->peerRegistered &&
       s->peer.registerSlot(0, "Space Suite", P_COUNT,
                            suite::peer::kKindInsert, P_POWER) >= 0) {
     s->peerRegistered = true;
+    s->peer.setTrackIdentity(s->hostTrack.name, s->hostTrack.key);
     suite::peer::ParamMeta meta[P_COUNT];
     space::fillParamMeta(meta, P_COUNT);
     s->peer.publishMeta(meta, P_COUNT);
