@@ -808,8 +808,15 @@ bool pluginActivate(const clap_plugin_t* p, double sampleRate, uint32_t,
                         s->linkSlot.load(std::memory_order_relaxed));
     s->peerRun.store(true, std::memory_order_relaxed);
     s->peerThread = std::thread([s] {
+      int trackTicks = 0;
       while (s->peerRun.load(std::memory_order_relaxed)) {
         if (s->peerRegistered) {
+          if (++trackTicks >= 25) {
+            trackTicks = 0;
+            if (s->host && s->host->request_callback) {
+              s->host->request_callback(s->host);
+            }
+          }
           for (uint32_t i = 0; i < P_COUNT; ++i) {
             double v = 0.0;
             if (s->peer.takeRemote(static_cast<int>(i), &v) &&
@@ -938,6 +945,10 @@ const void* pluginGetExtension(const clap_plugin_t*, const char* id) {
 
 void pluginOnMainThread(const clap_plugin_t* p) {
   Plugin* s = self(p);
+  s->hostTrack = suite::queryHostTrack(s->host);
+  if (s->peerRegistered) {
+    s->peer.setTrackIdentity(s->hostTrack.name, s->hostTrack.key);
+  }
   s->rescanQueued.store(false, std::memory_order_relaxed);
 }
 
