@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — 2027-01-01
+
+- Added macOS universal builds: Cocoa host for the Space Suite editor, CLAP
+  bundle, VST3 and AUv2 projections, and a self-contained resource/dylib
+  layout. Linux CLAP + LV2 behavior is unchanged.
+- Refreshes the CLAP host track identity so Suite Control can scope the
+  insert picker to the selected strip's track.
+
 ## 0.2.1 — 2026-12-25
 
 - REAPER embedded mixer UI (CLAP `cockos.reaper_embedui`): responsive

@@ -6,7 +6,7 @@ namespace space {
 
 constexpr int kVersionMajor = 0;
 constexpr int kVersionMinor = 2;
-constexpr int kVersionMicro = 1;
-constexpr const char* kVersion = "0.2.1";
+constexpr int kVersionMicro = 2;
+constexpr const char* kVersion = "0.2.2";
 
 } // namespace space

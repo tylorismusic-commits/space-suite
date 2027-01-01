@@ -1,6 +1,6 @@
 # Space Suite
 
-**Version 0.2.1** · GPL-3.0-or-later
+**Version 0.2.2** · GPL-3.0-or-later
 
 Includes a full preset browser: factory presets plus your own saved, duplicated,
 imported and exported presets.
