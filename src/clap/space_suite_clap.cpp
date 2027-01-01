@@ -3,12 +3,14 @@
 
 #include <clap/all.h>
 
+#ifndef SUITE_MACOS_COCOA
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 #include <cairo-xlib.h>
-#include <dlfcn.h>
 #include <sys/time.h>
+#endif
+#include <dlfcn.h>
 
 #include <atomic>
 #include <chrono>
@@ -32,7 +34,11 @@
 #include "version.hpp"
 #include "ui/geometry.hpp"
 #include "ui/panel.hpp"
+#ifndef SUITE_MACOS_COCOA
 #include "ui/xdnd.hpp"
+#else
+#include "ui/cocoa_view.hpp"
+#endif
 
 namespace space {
 namespace {
@@ -71,11 +77,61 @@ std::string bundleResourceDir() {
     if (slash != std::string::npos) {
       path = path.substr(0, slash);
     }
+#ifdef SUITE_MACOS_COCOA
+    // Resources live in Contents/Resources, next to Contents/MacOS.
+    return path + "/../Resources/SpaceSuite.resources";
+#else
     return path + "/SpaceSuite.resources";
+#endif
   }
   return "SpaceSuite.resources";
 }
 
+// ---------------------------------------------------------------------------
+// macOS editor: the panel lives in a Cocoa NSView created by the host.
+// ---------------------------------------------------------------------------
+
+#ifdef SUITE_MACOS_COCOA
+class Editor {
+public:
+  explicit Editor(Shared& shared) : shared_(shared) {}
+
+  std::function<void()> requestFlush;
+
+  double scale() const { return scale_.load(std::memory_order_relaxed); }
+  UiSize size() const { return sizeForScale(scale()); }
+
+  bool open(void* parent) {
+    if (!cocoa_) {
+      panel_.loadFont(bundleResourceDir());
+      cocoa_ = std::make_unique<CocoaView>();
+      cocoa_->setContent(&panel_, &shared_, &state_);
+      cocoa_->setFlushCallback(requestFlush);
+    }
+    if (parent) cocoa_->attach(parent);
+    return true;
+  }
+
+  void close() { cocoa_.reset(); }
+
+  void resize(double scale) {
+    scale_.store(clampScale(scale), std::memory_order_relaxed);
+    if (cocoa_) {
+      const UiSize s = size();
+      cocoa_->resize(static_cast<int>(s.width), static_cast<int>(s.height));
+    }
+  }
+
+  ~Editor() { close(); }
+
+private:
+  Shared& shared_;
+  PanelState state_;
+  Panel panel_;
+  std::atomic<double> scale_{1.0};
+  std::unique_ptr<CocoaView> cocoa_;
+};
+#else
 // ---------------------------------------------------------------------------
 // X11 editor.  Owns the window and the Cairo surface, and runs its own
 // thread so the host's audio and main threads are never blocked on drawing.
@@ -374,6 +430,7 @@ private:
   bool quitting_ = false;
   std::thread thread_;
 };
+#endif  // SUITE_MACOS_COCOA
 
 // ---------------------------------------------------------------------------
 // Plugin
@@ -407,6 +464,10 @@ struct Plugin {
   std::atomic<uint32_t> linkSlot{0};
 };
 
+const char* const kFeatures[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT,
+                                 CLAP_PLUGIN_FEATURE_REVERB,
+                                 CLAP_PLUGIN_FEATURE_STEREO, nullptr};
+
 const clap_plugin_descriptor_t kDescriptor = {
     CLAP_VERSION,
     kPluginId,
@@ -417,12 +478,8 @@ const clap_plugin_descriptor_t kDescriptor = {
     "",
     kVersion,
     "Reverb, delay and modulation in one plugin: plate/room/hall/spring, digital/tape/analog/ping-pong delay, and chorus/flanger/phaser/dimension.",
-    nullptr,
+    kFeatures,
 };
-
-const char* const kFeatures[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT,
-                                 CLAP_PLUGIN_FEATURE_REVERB,
-                                 CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 
 void writeName(char* dst, size_t size, const char* src) {
   std::strncpy(dst, src, size - 1);
@@ -648,11 +705,20 @@ const clap_plugin_audio_ports_t kAudioPortsExt = {audioPortsCount, audioPortsInf
 // --- GUI --------------------------------------------------------------------
 
 bool guiIsApiSupported(const clap_plugin_t*, const char* api, bool isFloating) {
+#ifdef SUITE_MACOS_COCOA
+  (void)isFloating;
+  return api && std::strcmp(api, CLAP_WINDOW_API_COCOA) == 0;
+#else
   return !isFloating && api && std::strcmp(api, CLAP_WINDOW_API_X11) == 0;
+#endif
 }
 
 bool guiGetPreferredApi(const clap_plugin_t*, const char** api, bool* isFloating) {
+#ifdef SUITE_MACOS_COCOA
+  *api = CLAP_WINDOW_API_COCOA;
+#else
   *api = CLAP_WINDOW_API_X11;
+#endif
   *isFloating = false;
   return true;
 }
@@ -696,9 +762,13 @@ bool guiSetSize(const clap_plugin_t* p, uint32_t width, uint32_t height) {
 }
 
 bool guiSetParent(const clap_plugin_t* p, const clap_window_t* window) {
+#ifdef SUITE_MACOS_COCOA
+  return self(p)->editor.open(window->cocoa);
+#else
   return self(p)->editor.open(window->x11 ? reinterpret_cast<void*>(
                                                 static_cast<uintptr_t>(window->x11))
                                           : nullptr);
+#endif
 }
 
 bool guiSetTransient(const clap_plugin_t*, const clap_window_t*) { return false; }

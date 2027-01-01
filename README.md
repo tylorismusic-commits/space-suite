@@ -5,9 +5,9 @@
 Includes a full preset browser: factory presets plus your own saved, duplicated,
 imported and exported presets.
 
-Reverb, delay and modulation in one CLAP + LV2 plugin for Linux. Space Suite
-puts the three “time and movement” jobs into one fixed chain, using the same
-panel language as Comp Suite and Patina.
+Reverb, delay and modulation in one CLAP + LV2 plugin for Linux, and CLAP +
+VST3 + AUv2 on macOS. Space Suite puts the three “time and movement” jobs
+into one fixed chain, using the same panel language as Comp Suite and Patina.
 
 - **REAPER embedded mixer UI:** the CLAP build exposes `cockos.reaper_embedui`
   as a responsive TCP/MCP mixer strip with live values, meters and drag/click
@@ -98,8 +98,10 @@ extension for TCP and MCP mixer slots:
 
 ## Build
 
-Requires CMake 3.16+, a C++17 compiler, Cairo, FreeType, X11 and the LV2
-development headers. `lilv` is optional for the LV2 host test.
+On Linux this requires CMake 3.16+, a C++17 compiler, Cairo, FreeType, X11 and
+the LV2 development headers. `lilv` is optional for the LV2 host test. On
+macOS the editor uses Cocoa instead of X11, LV2 is skipped, and the build
+produces CLAP, VST3 and AUv2 bundles.
 
 ```sh
 git submodule update --init --recursive
@@ -119,6 +121,12 @@ cmake --install build
 ```
 
 `~/.clap` and `~/.lv2` are the per-user plugin directories most hosts scan.
+
+On macOS, install the toolchain with
+`brew install cmake pkg-config cairo freetype dylibbundler`, then configure
+with `-DCMAKE_OSX_ARCHITECTURES=arm64` (or `x86_64`). The build writes
+`build/clap/SpaceSuite.clap`, `build/vst3/SpaceSuite.vst3` and
+`build/au/SpaceSuite.component`.
 
 ## Status
 
